@@ -1,0 +1,9 @@
+faiss-cpu==1.13.2
+torch
+numpy
+pandas
+Pillow
+open_clip_torch
+tqdm
+flask
+streamlit
