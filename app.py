@@ -6,18 +6,14 @@ import ast
 from search import search
 from retrieval import generate_summary
 
-# ======================================================
-# PAGE CONFIG
-# ======================================================
+
 st.set_page_config(
     page_title="Multimodal Product Search",
     page_icon="🛍️",
     layout="wide"
 )
 
-# ======================================================
-# CSS
-# ======================================================
+
 st.markdown("""
 <style>
 .stApp {
@@ -33,9 +29,7 @@ h1, h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
-# ======================================================
-# SESSION STATE
-# ======================================================
+
 if "history" not in st.session_state:
     st.session_state.history = []
 
@@ -45,9 +39,7 @@ if "wishlist" not in st.session_state:
 if "results" not in st.session_state:
     st.session_state.results = None
 
-# ======================================================
-# HELPERS
-# ======================================================
+
 def get_product_image(asin):
     if not os.path.exists("images"):
         return None
@@ -62,9 +54,7 @@ def get_product_image(asin):
 def cached_summary(product_id, reviews):
     return generate_summary(tuple(reviews))
 
-# ======================================================
-# PRODUCT CARD
-# ======================================================
+
 def render_product_card(res, index):
     asin = res.get("parent_asin") or res.get("asin")
     img = get_product_image(asin)
@@ -89,11 +79,11 @@ def render_product_card(res, index):
 
     st.write(f"⭐ {res.get('average_rating','N/A')}")
 
-    # ================= VIEW REVIEWS BUTTON =================
+    
     if st.button("📖 View Reviews", key=f"view_{asin}_{index}"):
         st.session_state[review_key] = not st.session_state[review_key]
 
-    # ================= REVIEWS PROCESS =================
+    
     raw_reviews = res.get("full_review", [])
 
     if isinstance(raw_reviews, str):
@@ -111,12 +101,12 @@ def render_product_card(res, index):
     sampled_reviews = random.sample(clean_reviews, min(30, len(clean_reviews))) 
     sampled_reviews = [r[:300] for r in sampled_reviews]       
 
-    # ================= SHOW REVIEWS =================
+    
     if st.session_state[review_key]:
 
         st.divider()
 
-        # ===== SUMMARY =====
+        
         st.subheader("🧠 Review Summary")
 
         if clean_reviews:
@@ -136,7 +126,7 @@ def render_product_card(res, index):
         else:
             st.warning("No useful reviews")
 
-        # ===== TOP REVIEWS =====
+        
         st.subheader("⭐ Top 5 Customer Reviews")
 
         for i, r in enumerate(clean_reviews[:5]):
@@ -144,15 +134,13 @@ def render_product_card(res, index):
             st.write(r)
             st.divider()
 
-        # ===== ADD TO CART =====
+        # Add to Cart
         if st.button("🛒 Add to Cart", key=f"cart_{asin}_{index}"):
             if res not in st.session_state.wishlist:
                 st.session_state.wishlist.append(res)
                 st.toast("Added to wishlist")
 
-# ======================================================
-# MAIN UI
-# ======================================================
+
 st.title("🛍️ Multimodal Product Search")
 
 query = st.text_input("Search products")
@@ -160,7 +148,7 @@ uploaded = st.file_uploader("Upload image")
 
 top_k = st.slider("Results", 3, 15, 5)
 
-# ================= SEARCH =================
+# Search
 if st.button("Search", key="search_btn"):
     if not query and not uploaded:
         st.warning("Enter query or image")
@@ -175,7 +163,7 @@ if st.button("Search", key="search_btn"):
 
             st.session_state.results = search(query, img, top_k)
 
-            # Save history (NO duplicates)
+            # Save history 
             if query and query not in st.session_state.history:
                 st.session_state.history.insert(0, query)
 
@@ -185,7 +173,7 @@ if st.button("Search", key="search_btn"):
             if img and os.path.exists(img):
                 os.remove(img)
 
-# ================= RESULTS =================
+
 if st.session_state.results:
     cols = st.columns(3)
 
@@ -193,9 +181,7 @@ if st.session_state.results:
         with cols[i % 3]:
             render_product_card(r, i)
 
-# ======================================================
-# SIDEBAR
-# ======================================================
+
 with st.sidebar:
 
     st.subheader("History")

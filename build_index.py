@@ -148,5 +148,5 @@ faiss.write_index(index, f"{SAVE_DIR}/index.faiss")
 pickle.dump(ids, open(f"{SAVE_DIR}/ids.pkl","wb"))
 
 
-print("✅ INDEX BUILT SUCCESSFULLY")
+print("INDEX BUILT SUCCESSFULLY")
 print("Total products indexed:", len(ids))
